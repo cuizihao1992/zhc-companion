@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "ZHC Companion",
+    "slug": "zhc-companion",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "zhccompanion",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#111827"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-notifications"
+    ]
+  }
+}
+
