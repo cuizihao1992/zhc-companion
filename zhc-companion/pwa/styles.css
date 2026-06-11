@@ -1,0 +1,386 @@
+:root {
+  --brand: #c93345;
+  --brand-dark: #a82637;
+  --bg: #f5f3ef;
+  --paper: #fffdf8;
+  --surface: #ffffff;
+  --text: #202124;
+  --muted: #7a746d;
+  --line: #e7e1d9;
+  --accent-soft: #fff0f1;
+  --shadow: 0 8px 24px rgba(44, 37, 31, 0.08);
+  --reader-size: 19px;
+  --reader-line: 1.78;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body.dark {
+  --bg: #161616;
+  --paper: #23211e;
+  --surface: #222222;
+  --text: #eee9df;
+  --muted: #aaa197;
+  --line: #393631;
+  --accent-soft: #3b2529;
+  --shadow: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+.app-shell {
+  min-height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  padding-bottom: 76px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 62px;
+  padding: env(safe-area-inset-top) 14px 0;
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  background: var(--brand);
+  color: #fff;
+}
+
+.title-block {
+  text-align: center;
+  line-height: 1.15;
+}
+
+.title-block strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.title-block span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.82;
+}
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 22px;
+}
+
+.content {
+  padding: 14px;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.chapter-card,
+.settings-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.chapter-heading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.selector-button {
+  min-height: 40px;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.chapter-body {
+  padding: 8px 16px 20px;
+}
+
+.verse {
+  display: grid;
+  grid-template-columns: 32px 1fr 36px;
+  gap: 8px;
+  align-items: start;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.1);
+}
+
+.verse-number {
+  color: var(--brand);
+  font-size: 13px;
+  padding-top: 4px;
+}
+
+.verse-text {
+  font-size: var(--reader-size);
+  line-height: var(--reader-line);
+  letter-spacing: 0;
+}
+
+.mark-button {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.mark-button.marked {
+  color: var(--brand);
+  background: var(--accent-soft);
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 6px 2px 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.section-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.book-card,
+.result-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 13px;
+  box-shadow: var(--shadow);
+}
+
+.book-card {
+  text-align: left;
+  min-height: 74px;
+}
+
+.book-card strong {
+  display: block;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.book-card span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.search-box {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+}
+
+.search-box span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.result-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.result-item {
+  text-align: left;
+}
+
+.result-item strong {
+  display: block;
+  color: var(--brand);
+  margin-bottom: 6px;
+}
+
+.result-item p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.settings-panel {
+  padding: 16px;
+}
+
+.settings-panel h2 {
+  margin: 0 0 14px;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.switch-row {
+  grid-template-columns: 1fr auto;
+}
+
+.install-card {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.install-card h3,
+.install-card p {
+  margin: 0;
+}
+
+.install-card p {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(720px, 100%);
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding: 6px 8px env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.bottom-nav button {
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bottom-nav button.active {
+  color: var(--brand);
+  background: var(--accent-soft);
+}
+
+.sheet {
+  width: min(520px, calc(100% - 28px));
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plain-button {
+  color: var(--brand);
+  background: transparent;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 14px;
+}
+
+.chapter-grid button {
+  height: 42px;
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.empty {
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
