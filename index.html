@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c93345" />
+    <title>微读经文</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <button id="backButton" class="icon-button" aria-label="返回">‹</button>
+        <div class="title-block">
+          <strong id="screenTitle">微读经文</strong>
+          <span id="screenSubtitle">离线阅读 MVP</span>
+        </div>
+        <button id="settingsButton" class="icon-button" aria-label="设置">Aa</button>
+      </header>
+
+      <main class="content">
+        <section id="readerView" class="view active">
+          <div class="chapter-card">
+            <div class="chapter-heading">
+              <button id="bookPicker" class="selector-button"></button>
+              <button id="chapterPicker" class="selector-button"></button>
+            </div>
+            <div id="chapterBody" class="chapter-body"></div>
+          </div>
+        </section>
+
+        <section id="booksView" class="view">
+          <div class="section-heading">
+            <h2>选择书卷</h2>
+            <span>旧约 / 新约</span>
+          </div>
+          <div id="bookGrid" class="book-grid"></div>
+        </section>
+
+        <section id="searchView" class="view">
+          <label class="search-box">
+            <span>搜索</span>
+            <input id="searchInput" type="search" placeholder="输入经文关键词，例如：光、爱、生命" />
+          </label>
+          <div id="searchResults" class="result-list"></div>
+        </section>
+
+        <section id="marksView" class="view">
+          <div class="section-heading">
+            <h2>收藏</h2>
+            <span>本地保存</span>
+          </div>
+          <div id="marksList" class="result-list"></div>
+        </section>
+
+        <section id="settingsView" class="view">
+          <div class="settings-panel">
+            <h2>阅读设置</h2>
+            <label class="setting-row">
+              <span>字号</span>
+              <input id="fontSize" type="range" min="16" max="26" value="19" />
+            </label>
+            <label class="setting-row">
+              <span>行距</span>
+              <input id="lineHeight" type="range" min="150" max="210" value="178" />
+            </label>
+            <label class="setting-row switch-row">
+              <span>夜间模式</span>
+              <input id="darkMode" type="checkbox" />
+            </label>
+            <div class="install-card">
+              <h3>安装方式</h3>
+              <p>Android 用 Chrome/Edge 打开后选择“安装应用”或“添加到主屏幕”。iPhone 用 Safari 打开后选择“添加到主屏幕”。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav">
+        <button data-tab="readerView" class="active">经文</button>
+        <button data-tab="booksView">书卷</button>
+        <button data-tab="searchView">搜索</button>
+        <button data-tab="marksView">收藏</button>
+      </nav>
+    </div>
+
+    <dialog id="chapterDialog" class="sheet">
+      <div class="sheet-header">
+        <strong>选择章节</strong>
+        <button id="closeChapterDialog" class="plain-button">关闭</button>
+      </div>
+      <div id="chapterGrid" class="chapter-grid"></div>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
+
