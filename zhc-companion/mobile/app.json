@@ -10,6 +10,9 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.zhc.companion",
+      "versionCode": 1,
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#111827"
       }
@@ -20,4 +23,3 @@
     ]
   }
 }
-
