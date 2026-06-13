@@ -1,4 +1,4 @@
-import { books, sampleBible } from "./data/bible.sample.js";
+import { books } from "./data/books.js";
 
 const state = {
   book: localStorage.getItem("reader.book") || "John",
@@ -37,12 +37,29 @@ const tabTitles = {
   settingsView: ["阅读设置", "字体 / 离线 / 安装"],
 };
 
+const bookMap = new Map(books.map((book) => [book.id, book]));
+const chapterCache = new Map();
+let searchIndexPromise = null;
+let searchTimer = 0;
+let readerRenderToken = 0;
+
 function getBook() {
-  return books.find((item) => item.id === state.book) || books[0];
+  return bookMap.get(state.book) || books[0];
 }
 
-function getChapter(bookId = state.book, chapter = state.chapter) {
-  return sampleBible[bookId]?.[chapter] || [];
+async function loadBookData(bookId) {
+  if (!chapterCache.has(bookId)) {
+    chapterCache.set(
+      bookId,
+      import(`./data/books/${bookId}.js`).then((module) => module.default),
+    );
+  }
+  return chapterCache.get(bookId);
+}
+
+async function getChapter(bookId = state.book, chapter = state.chapter) {
+  const bookData = await loadBookData(bookId);
+  return bookData[String(chapter)] || [];
 }
 
 function saveState() {
@@ -76,7 +93,7 @@ function toggleMark(bookId, chapter, verse, text) {
   if (isMarked(id)) {
     state.marks = state.marks.filter((item) => item.id !== id);
   } else {
-    const book = books.find((item) => item.id === bookId);
+    const book = bookMap.get(bookId);
     state.marks.unshift({ id, bookId, chapter, verse, text, ref: `${book.shortName} ${chapter}:${verse}` });
   }
   saveState();
@@ -84,16 +101,21 @@ function toggleMark(bookId, chapter, verse, text) {
   renderMarks();
 }
 
-function renderReader() {
+async function renderReader() {
+  const token = ++readerRenderToken;
   const book = getBook();
-  const verses = getChapter();
-  els.bookPicker.textContent = `${book.shortName}`;
+  els.bookPicker.textContent = book.shortName;
   els.chapterPicker.textContent = `第 ${state.chapter} 章`;
   els.screenTitle.textContent = `${book.name} ${state.chapter}`;
-  els.screenSubtitle.textContent = `${book.testament} · ${verses.length || 0} 节`;
+  els.screenSubtitle.textContent = `${book.testament} · 加载中`;
+  els.chapterBody.innerHTML = `<div class="empty">正在加载经文…</div>`;
 
+  const verses = await getChapter();
+  if (token !== readerRenderToken) return;
+
+  els.screenSubtitle.textContent = `${book.testament} · ${verses.length || 0} 节`;
   if (!verses.length) {
-    els.chapterBody.innerHTML = `<div class="empty">这个 MVP 目前只内置部分示例经文。把完整授权 JSON 放入 data 目录后，可扩展为全本离线阅读。</div>`;
+    els.chapterBody.innerHTML = `<div class="empty">当前章节没有数据。</div>`;
     return;
   }
 
@@ -123,18 +145,18 @@ function renderBooks() {
     .map((book) => `
       <button class="book-card" data-book="${book.id}">
         <strong>${book.name}</strong>
-        <span>${book.testament} · ${book.chapters} 章 · ${book.available ? "有示例经文" : "待导入"}</span>
+        <span>${book.testament} · ${book.chapters} 章 · 完整数据</span>
       </button>
     `)
     .join("");
 
   els.bookGrid.querySelectorAll("[data-book]").forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       state.book = button.dataset.book;
       state.chapter = 1;
       saveState();
       showView("readerView");
-      renderReader();
+      await renderReader();
     });
   });
 }
@@ -146,36 +168,65 @@ function renderChapterDialog() {
     return `<button data-chapter="${chapter}">${chapter}</button>`;
   }).join("");
   els.chapterGrid.querySelectorAll("[data-chapter]").forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       state.chapter = Number(button.dataset.chapter);
       saveState();
       els.chapterDialog.close();
-      renderReader();
+      await renderReader();
     });
   });
 }
 
-function renderSearch() {
+async function buildSearchIndex() {
+  if (!searchIndexPromise) {
+    searchIndexPromise = (async () => {
+      const allBooks = await Promise.all(
+        books.map(async (book) => ({ book, chapters: await loadBookData(book.id) })),
+      );
+      const index = [];
+      for (const { book, chapters } of allBooks) {
+        for (const [chapter, verses] of Object.entries(chapters)) {
+          verses.forEach((text, verseIndex) => {
+            index.push({ book, chapter: Number(chapter), verse: verseIndex + 1, text });
+          });
+        }
+      }
+      return index;
+    })();
+  }
+  return searchIndexPromise;
+}
+
+async function renderSearch() {
   const q = els.searchInput.value.trim();
   if (!q) {
-    els.searchResults.innerHTML = `<div class="empty">输入关键词后搜索已内置的经文数据。</div>`;
+    els.searchResults.innerHTML = `<div class="empty">输入关键词后搜索完整离线经文。</div>`;
     return;
   }
+
+  els.searchResults.innerHTML = `<div class="empty">正在建立搜索索引…</div>`;
+  const index = await buildSearchIndex();
+  if (els.searchInput.value.trim() !== q) return;
+
   const results = [];
-  for (const book of books) {
-    const chapters = sampleBible[book.id] || {};
-    for (const [chapter, verses] of Object.entries(chapters)) {
-      verses.forEach((text, index) => {
-        if (text.includes(q)) {
-          results.push({ book, chapter: Number(chapter), verse: index + 1, text });
-        }
-      });
+  for (const item of index) {
+    if (item.text.includes(q)) {
+      results.push(item);
+      if (results.length >= 200) break;
     }
   }
+
   els.searchResults.innerHTML = results.length
     ? results.map(resultItem).join("")
     : `<div class="empty">没有找到“${escapeHtml(q)}”。</div>`;
   bindResultClicks(els.searchResults);
+}
+
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => {
+    renderSearch();
+  }, 180);
 }
 
 function resultItem(item) {
@@ -189,13 +240,13 @@ function resultItem(item) {
 
 function bindResultClicks(root) {
   root.querySelectorAll("[data-open]").forEach((button) => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       const [bookId, chapter] = button.dataset.open.split(".");
       state.book = bookId;
       state.chapter = Number(chapter);
       saveState();
       showView("readerView");
-      renderReader();
+      await renderReader();
     });
   });
 }
@@ -226,6 +277,7 @@ function showView(id) {
   els.screenSubtitle.textContent = subtitle;
   if (id === "readerView") renderReader();
   if (id === "marksView") renderMarks();
+  if (id === "searchView") renderSearch();
 }
 
 function escapeHtml(value) {
@@ -250,7 +302,7 @@ els.chapterPicker.addEventListener("click", () => {
   els.chapterDialog.showModal();
 });
 els.closeChapterDialog.addEventListener("click", () => els.chapterDialog.close());
-els.searchInput.addEventListener("input", renderSearch);
+els.searchInput.addEventListener("input", scheduleSearch);
 els.fontSize.addEventListener("input", () => {
   state.fontSize = Number(els.fontSize.value);
   saveState();
@@ -268,7 +320,22 @@ els.darkMode.addEventListener("change", () => {
 });
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  window.addEventListener("load", async () => {
+    const isLocalDev = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+
+    if (isLocalDev) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.register("./sw.js");
+    registration.update();
+  });
 }
 
 applySettings();
@@ -276,4 +343,4 @@ renderBooks();
 renderReader();
 renderSearch();
 renderMarks();
-
+loadBookData(state.book);

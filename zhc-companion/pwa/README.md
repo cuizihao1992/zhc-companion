@@ -26,5 +26,18 @@ http://127.0.0.1:5177
 
 ## 经文数据
 
-当前只内置少量示例经文，用于验证产品和交互。完整上线前，需要导入授权明确的经文 JSON。
+当前已接入本地 `bible_web` 数据并生成：
+
+- `data/books.js`
+- `data/books/*.js`（按书卷拆分）
+- `data/bible.full.js`（完整汇总文件）
+- 生成脚本：`scripts/import_bible_web.py`
+
+如需重新导入：
+
+```powershell
+python scripts/import_bible_web.py
+```
+
+> 注意：当前只完成技术导入，数据版权/再分发授权需你自行确认后再公开发布。
 
