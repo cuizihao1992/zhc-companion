@@ -14,19 +14,27 @@
         <button id="backButton" class="icon-button" aria-label="返回">‹</button>
         <div class="title-block">
           <strong id="screenTitle">微读经文</strong>
-          <span id="screenSubtitle">离线阅读 MVP</span>
+          <span id="screenSubtitle">离线阅读</span>
         </div>
-        <button id="settingsButton" class="icon-button" aria-label="设置">Aa</button>
+        <button id="settingsButton" class="icon-button text-icon" aria-label="阅读设置">Aa</button>
       </header>
 
       <main class="content">
         <section id="readerView" class="view active">
+          <div class="reader-toolbar">
+            <button id="bookPicker" class="selector-button"></button>
+            <button id="chapterPicker" class="selector-button"></button>
+          </div>
           <div class="chapter-card">
-            <div class="chapter-heading">
-              <button id="bookPicker" class="selector-button"></button>
-              <button id="chapterPicker" class="selector-button"></button>
+            <div class="chapter-meta">
+              <span id="chapterMeta"></span>
+              <span id="chapterProgress"></span>
             </div>
             <div id="chapterBody" class="chapter-body"></div>
+            <div class="chapter-actions">
+              <button id="prevChapter" class="outline-button">上一章</button>
+              <button id="nextChapter" class="primary-button">下一章</button>
+            </div>
           </div>
         </section>
 
@@ -35,23 +43,41 @@
             <h2>选择书卷</h2>
             <span>旧约 / 新约</span>
           </div>
+          <label class="search-box compact">
+            <span>书卷</span>
+            <input id="bookSearchInput" type="search" placeholder="输入书名或简称，例如：约、诗、罗" />
+          </label>
           <div id="bookGrid" class="book-grid"></div>
         </section>
 
         <section id="searchView" class="view">
           <label class="search-box">
-            <span>搜索</span>
-            <input id="searchInput" type="search" placeholder="输入经文关键词，例如：光、爱、生命" />
+            <span>搜索经文</span>
+            <input id="searchInput" type="search" placeholder="输入关键词，例如：光、爱、生命" />
           </label>
+          <div class="filter-row">
+            <button class="filter-chip active" data-search-scope="all">全本</button>
+            <button class="filter-chip" data-search-scope="old">旧约</button>
+            <button class="filter-chip" data-search-scope="new">新约</button>
+            <button class="filter-chip" data-search-scope="current">本卷</button>
+          </div>
           <div id="searchResults" class="result-list"></div>
         </section>
 
         <section id="marksView" class="view">
           <div class="section-heading">
             <h2>收藏</h2>
-            <span>本地保存</span>
+            <span id="marksCount">本地保存</span>
           </div>
           <div id="marksList" class="result-list"></div>
+        </section>
+
+        <section id="recentView" class="view">
+          <div class="section-heading">
+            <h2>最近阅读</h2>
+            <span>自动记录</span>
+          </div>
+          <div id="recentList" class="result-list"></div>
         </section>
 
         <section id="settingsView" class="view">
@@ -59,39 +85,61 @@
             <h2>阅读设置</h2>
             <label class="setting-row">
               <span>字号</span>
-              <input id="fontSize" type="range" min="16" max="26" value="19" />
+              <input id="fontSize" type="range" min="16" max="30" value="19" />
+              <b id="fontSizeValue"></b>
             </label>
             <label class="setting-row">
               <span>行距</span>
-              <input id="lineHeight" type="range" min="150" max="210" value="178" />
+              <input id="lineHeight" type="range" min="145" max="220" value="178" />
+              <b id="lineHeightValue"></b>
             </label>
-            <label class="setting-row switch-row">
-              <span>夜间模式</span>
-              <input id="darkMode" type="checkbox" />
+            <label class="setting-row">
+              <span>字体</span>
+              <select id="fontFamily">
+                <option value="system">系统默认</option>
+                <option value="serif">宋体阅读</option>
+                <option value="sans">黑体清晰</option>
+              </select>
             </label>
+            <label class="setting-row">
+              <span>主题</span>
+              <select id="themeMode">
+                <option value="light">日间</option>
+                <option value="paper">护眼</option>
+                <option value="dark">夜间</option>
+              </select>
+            </label>
+            <div class="settings-actions">
+              <button id="clearRecent" class="outline-button">清空最近阅读</button>
+              <button id="clearMarks" class="outline-button danger">清空收藏</button>
+            </div>
             <div class="install-card">
               <h3>安装方式</h3>
               <p>Android 用 Chrome/Edge 打开后选择“安装应用”或“添加到主屏幕”。iPhone 用 Safari 打开后选择“添加到主屏幕”。</p>
             </div>
             <div class="install-card">
-              <h3>数据说明</h3>
-              <p>当前经文数据由本地 bible_web 目录导入。技术上已可离线使用；若要公开发布，请先确认原始译本及再分发授权。</p>
+              <h3>离线说明</h3>
+              <p>经文和页面资源都在本地加载；发布到 HTTPS 后，PWA 可以缓存资源并像轻量 App 一样使用。</p>
             </div>
           </div>
         </section>
       </main>
 
       <nav class="bottom-nav">
-        <button data-tab="readerView" class="active">经文</button>
-        <button data-tab="booksView">书卷</button>
-        <button data-tab="searchView">搜索</button>
-        <button data-tab="marksView">收藏</button>
+        <button data-tab="readerView" class="active"><span>经文</span></button>
+        <button data-tab="booksView"><span>书卷</span></button>
+        <button data-tab="searchView"><span>搜索</span></button>
+        <button data-tab="marksView"><span>收藏</span></button>
+        <button data-tab="recentView"><span>最近</span></button>
       </nav>
     </div>
 
     <dialog id="chapterDialog" class="sheet">
       <div class="sheet-header">
-        <strong>选择章节</strong>
+        <div>
+          <strong id="chapterDialogTitle">选择章节</strong>
+          <span id="chapterDialogSubtitle"></span>
+        </div>
         <button id="closeChapterDialog" class="plain-button">关闭</button>
       </div>
       <div id="chapterGrid" class="chapter-grid"></div>
@@ -100,4 +148,3 @@
     <script type="module" src="./app.js"></script>
   </body>
 </html>
-
